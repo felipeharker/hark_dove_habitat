@@ -93,6 +93,7 @@ Run P1 and P2 twice for the sample cage layout (12 mounts).
 hark_dove_habitat/
   README.md
   AGENTS.md                   rules for coding agents (CLAUDE.md points here)
+  wrangler.jsonc              the Cloudflare Worker that publishes site/
   render.yaml                 the Render service, recorded
   tools/
     site.mjs                  this site's address, and where its links lead
@@ -100,6 +101,7 @@ hark_dove_habitat/
     check.mjs                 check the page, its links and the published files
   site/                       published, and nothing else
     index.html                the design documentation, as one page
+    _redirects                read by Cloudflare, not served: a folder's index page
     assets/site.css           what the page adds to the standard: figure grids, drawings, elevations
     assets/og.jpg             the page's share card: img/split-ph1.webp on white, 1200 x 630 JPEG
     img/                      renders exported from the Rhino model, as WebP
@@ -150,6 +152,18 @@ it stood at `e4db1c7`, with a fresh history. That repository is archived as
 `dove_habitat_archive`.
 
 ## Deploying
+
+Cloudflare publishes `site/` as it is, from `main`: the Worker `hark-dove-habitat`,
+static files with no script, set up in [`wrangler.jsonc`](wrangler.jsonc).
+Workers Builds runs `node tools/check.mjs` on every push to `main`, and
+deploys with `npx wrangler deploy` only if the check passes. Every file
+answers at its own path; `site/_redirects`, which Cloudflare reads and does
+not serve, has a folder's `index.html` answer at the folder.
+
+The site is moving from Render. Until dove.felipeharker.org is pointed at the
+Worker, Render still publishes the same folder and answers at that
+address, as the rest of this section describes; `render.yaml` goes when the
+Render service does.
 
 A Render static site, `hark-dove-habitat`, deployed from `main` on every
 push: no build step, publish directory `site`. The settings are recorded in
