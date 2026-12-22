@@ -93,6 +93,7 @@ Run P1 and P2 twice for the sample cage layout (12 mounts).
 hark_dove_habitat/
   README.md
   AGENTS.md                   rules for coding agents (CLAUDE.md points here)
+  wrangler.jsonc              the Cloudflare Worker that publishes site/
   render.yaml                 the Render service, recorded
   tools/
     site.mjs                  this site's address, and where its links lead
@@ -100,6 +101,7 @@ hark_dove_habitat/
     check.mjs                 check the page, its links and the published files
   site/                       published, and nothing else
     index.html                the design documentation, as one page
+    _redirects                read by Cloudflare, not served: a folder's index page
     assets/site.css           what the page adds to the standard: figure grids, drawings, elevations
     assets/og.jpg             the page's share card: img/split-ph1.webp on white, 1200 x 630 JPEG
     img/                      renders exported from the Rhino model, as WebP
@@ -151,10 +153,19 @@ it stood at `e4db1c7`, with a fresh history. That repository is archived as
 
 ## Deploying
 
-A Render static site, `hark-dove-habitat`, deployed from `main` on every
-push: no build step, publish directory `site`. The settings are recorded in
-[`render.yaml`](render.yaml).
+Cloudflare publishes `site/` as it is, from `main`: the Worker `hark-dove-habitat`,
+static files with no script, set up in [`wrangler.jsonc`](wrangler.jsonc).
+Workers Builds runs `node tools/check.mjs` on every push to `main`, and
+deploys with `npx wrangler deploy` only if the check passes. Every file
+answers at its own path; `site/_redirects`, which Cloudflare reads and does
+not serve, has a folder's `index.html` answer at the folder.
 
-Its address is dove.felipeharker.org, the service's custom domain: a
-Porkbun CNAME to hark-dove-habitat.onrender.com, an address Render no longer
-serves (Render Subdomain: Disabled), so the site has one address.
+The site's address, dove.felipeharker.org, is the Worker's custom domain, set in
+[`wrangler.jsonc`](wrangler.jsonc): the deploy attaches it and keeps its DNS record. The Worker's
+workers.dev and preview addresses are off, so the site has one address.
+
+The site was on Render until 2026-12-22. The Render static site `hark-dove-habitat`
+is still there, recorded in [`render.yaml`](render.yaml), and still builds from `main`, but no
+visitor reaches it: the name points at Cloudflare, and the service's
+onrender.com address is off.
+`render.yaml` goes when the service is removed.
